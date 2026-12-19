@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Contratos Corporativos | Levare Mobilidade</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'verde-profundo': '#35483F',
+                        'verde-escuro': '#24332C',
+                        'verde-vibrante': '#466154',
+                        'salvia': '#A8B5A0',
+                        'salvia-vibrante': '#B8C7AF',
+                        'areia': '#E9E4D9',
+                        'off-white': '#FAF9F5',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { font-size: 16px; }
+        html.txt-lg { font-size: 19px; }
+        html.txt-xl { font-size: 22px; }
+        body { background-color: #FAF9F5; color: #35483F; font-family: 'Inter', sans-serif; }
+        h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+        body.theme-dark { background-color: #1A241F !important; color: #E9E4D9 !important; }
+        body.theme-dark .card-surface { background-color: #24332C !important; border-color: #466154 !important; color: #E9E4D9 !important; }
+        body.theme-dark .sub-surface { background-color: #1A241F !important; border-color: #466154 !important; color: #E9E4D9 !important; }
+        body.theme-dark input, body.theme-dark select, body.theme-dark textarea {
+            background-color: #1A241F !important;
+            color: #FAF9F5 !important;
+            border-color: #466154 !important;
+        }
+        body.a11y-contrast { background-color: #FFFFFF !important; color: #000000 !important; }
+        body.a11y-contrast .card-surface, body.a11y-contrast .sub-surface { background-color: #FFFFFF !important; color: #000000 !important; border-color: #000000 !important; }
+        body.a11y-contrast input, body.a11y-contrast select, body.a11y-contrast textarea {
+            background-color: #FFFFFF !important; color: #000000 !important; border-color: #000000 !important;
+        }
+        .help-tip { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 9999px; background: #E9E4D9; color: #35483F; font-size: 10px; font-weight: 800; margin-left: 5px; cursor: pointer; border: 1px solid #A8B5A0; }
+        .help-tip:hover, .help-tip:focus { background: #35483F; color: #FAF9F5; outline: 2px solid #A8B5A0; }
+    </style>
+</head>
+<body class="antialiased selection:bg-salvia selection:text-verde-profundo min-h-screen flex flex-col">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-verde-profundo focus:text-off-white focus:px-4 focus:py-2 focus:rounded-lg">Pular para o conteúdo principal</a>
+    <header class="sticky top-0 z-50 bg-verde-profundo text-off-white border-b border-salvia/20 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <a href="index.html" class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-verde-escuro border border-salvia/30 flex items-center justify-center shadow">
+                    <svg class="w-6 h-6 text-off-white" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                        <path d="M6 27H14M4 32H11" stroke="#A8B5A0" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M14 25C14 20.5817 17.5817 17 22 17H32.5C35.2 17 37.6 18.4 39 20.7L41.8 25.3C42.6 26.5 43 27.9 43 29.3V31C43 32.1046 42.1046 33 41 33H38.5" stroke="#FAF9F5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M14 25V31C14 32.1046 14.8954 33 16 33H18.5" stroke="#FAF9F5" stroke-width="2.8" stroke-linecap="round"/>
+                        <path d="M23.5 33H33.5" stroke="#FAF9F5" stroke-width="2.8" stroke-linecap="round"/>
+                        <circle cx="21" cy="33" r="3" fill="#A8B5A0" stroke="#FAF9F5" stroke-width="2"/>
+                        <circle cx="36" cy="33" r="3" fill="#A8B5A0" stroke="#FAF9F5" stroke-width="2"/>
+                        <path d="M21 23H35.5" stroke="#A8B5A0" stroke-width="2.2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-display font-extrabold text-lg tracking-tight">LEVARE</span>
+                        <span class="text-[10px] font-bold uppercase tracking-widest bg-salvia text-verde-escuro px-2 py-0.5 rounded">Mobilidade</span>
+                    </div>
+                    <p class="text-[11px] text-areia/80">Ribas do Rio Pardo – MS</p>
+                </div>
+            </a>
+            <nav aria-label="Navegação principal" class="flex flex-wrap items-center gap-1 bg-verde-escuro p-1.5 rounded-xl border border-salvia/25 text-[11px] font-display font-semibold">
+                <a href="index.html" class="px-2.5 py-1.5 rounded-lg transition-all text-areia hover:bg-verde-escuro/70 hover:text-off-white">Início</a>
+                <a href="servico-turnos.html" class="px-2.5 py-1.5 rounded-lg transition-all text-areia hover:bg-verde-escuro/70 hover:text-off-white">01. Turnos</a>
+                <a href="servico-sob-demanda.html" class="px-2.5 py-1.5 rounded-lg transition-all text-areia hover:bg-verde-escuro/70 hover:text-off-white">02. Sob Demanda</a>
+                <a href="servico-executivo-aeroporto.html" class="px-2.5 py-1.5 rounded-lg transition-all text-areia hover:bg-verde-escuro/70 hover:text-off-white">03. Executivo &amp; Aero</a>
+                <a href="servico-equipes-tecnicas.html" class="px-2.5 py-1.5 rounded-lg transition-all text-areia hover:bg-verde-escuro/70 hover:text-off-white">04. Equipes Técnicas</a>
+                <a href="servico-gestao-contratos.html" class="px-2.5 py-1.5 rounded-lg transition-all bg-salvia text-verde-escuro font-bold shadow-sm">05. Governança B2B</a>
+                <a href="historico.html" class="px-2.5 py-1.5 rounded-lg transition-all text-areia hover:bg-verde-escuro/70 hover:text-off-white">Histórico</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+        <div class="card-surface bg-white border border-areia rounded-3xl p-7 sm:p-9 shadow-sm space-y-6">
+            <div class="border-b border-areia pb-4 flex flex-wrap items-start justify-between gap-2">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-verde-vibrante">Serviço 05 • Governança B2B</span>
+                    <h1 class="font-display font-extrabold text-2xl mt-1">Gestão de Contratos Corporativos</h1>
+                    <p class="text-xs opacity-80 mt-1">Ao concluir o cadastro, é gerada a matrícula da empresa para acessar o portal próprio.</p>
+                </div>
+                <button type="button" onclick="toggleTip('s5Guide')" aria-expanded="false" aria-controls="s5Guide" class="text-[11px] font-bold px-2.5 py-1 rounded-lg sub-surface bg-off-white border border-areia">Passo a passo</button>
+            </div>
+            <div id="s5Guide" class="hidden p-3 rounded-xl sub-surface bg-off-white border border-areia text-[11px] space-y-1">
+                <div><strong>1.</strong> Informe empresa contratante e área gestora.</div>
+                <div><strong>2.</strong> Escolha modelo contratual, centros de custo e data QBR.</div>
+                <div><strong>3.</strong> Conclua para gerar a matrícula da empresa e abrir o atalho do portal.</div>
+            </div>
+            <form id="form_s5" class="space-y-4 text-xs">
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="s5Empresa" class="font-bold uppercase">Empresa Contratante</label><button type="button" class="help-tip" onclick="toggleTip('t_s5_emp')" aria-expanded="false" aria-controls="t_s5_emp" aria-label="Ajuda sobre este campo">?</button><div id="t_s5_emp" class="hidden mt-1 mb-2 p-2.5 rounded-xl sub-surface bg-areia/75 border border-salvia text-[11px] font-normal">Empresa ou unidade atendida.</div>
+                        <input type="text" id="s5Empresa" required class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-off-white border border-areia">
+                    </div>
+                    <div>
+                        <label for="s5Area" class="font-bold uppercase">Área Gestora</label><button type="button" class="help-tip" onclick="toggleTip('t_s5_area')" aria-expanded="false" aria-controls="t_s5_area" aria-label="Ajuda sobre este campo">?</button><div id="t_s5_area" class="hidden mt-1 mb-2 p-2.5 rounded-xl sub-surface bg-areia/75 border border-salvia text-[11px] font-normal">Área responsável pelo contrato.</div>
+                        <select id="s5Area" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-off-white border border-areia font-semibold">
+                            <option value="RH e Gestão de Pessoas">RH e Gestão de Pessoas</option>
+                            <option value="Logística, Facilidades e Serviços Gerais">Logística, Facilidades e Serviços Gerais</option>
+                            <option value="Suprimentos, Contratos e Controladoria">Suprimentos, Contratos e Controladoria</option>
+                            <option value="SSMA">SSMA</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="s5Modelo" class="font-bold uppercase">Modelo Contratual</label>
+                        <select id="s5Modelo" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-off-white border border-areia font-semibold">
+                            <option value="Dedicado Mensal (Frota Fixa)">Dedicado Mensal (Frota Fixa)</option>
+                            <option value="Híbrido (Fixa + Sob Demanda)">Híbrido (Fixa + Sob Demanda)</option>
+                            <option value="Pay-Per-Use Corporativo">Pay-Per-Use Corporativo</option>
+                            <option value="Temporário por Projeto / PG">Temporário por Projeto / PG</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="s5CC" class="font-bold uppercase">Centros de Custo</label>
+                        <input type="text" id="s5CC" required class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-off-white border border-areia">
+                    </div>
+                    <div>
+                        <label for="s5DataQbr" class="font-bold uppercase">Data QBR / Revisão</label>
+                        <input type="date" id="s5DataQbr" aria-label="Data QBR / Revisão" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-off-white border border-areia">
+                    </div>
+                </div>
+                <div>
+                    <label for="s5Diretrizes" class="font-bold uppercase">Diretrizes de Governança / Rateio</label>
+                    <textarea id="s5Diretrizes" rows="3" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-off-white border border-areia"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-verde-profundo hover:bg-verde-vibrante text-off-white font-display font-bold text-sm py-3.5 rounded-xl shadow-md">
+                    Concluir Cadastro de Governança
+                </button>
+            </form>
+            <div id="s5Msg" role="alert" class="hidden p-4 rounded-2xl sub-surface bg-areia/80 border border-verde-profundo/25 text-xs space-y-2"></div>
+        </div>
+    </main>
+
+    <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2">
+        <div id="a11yPanel" class="hidden w-64 card-surface bg-white border-2 border-verde-profundo rounded-2xl p-4 shadow-xl text-xs space-y-2" role="dialog" aria-label="Opções de acessibilidade">
+            <div class="font-display font-extrabold text-sm flex justify-between items-center border-b border-areia pb-2">
+                <span>Acessibilidade</span>
+                <button type="button" onclick="togglePanel('a11yPanel')" class="text-xs font-bold px-2 py-0.5 rounded bg-areia text-verde-profundo" aria-label="Fechar">✕</button>
+            </div>
+            <button type="button" onclick="cycleTextSize()" id="btnTextSize" class="w-full text-left px-3 py-2 rounded-xl sub-surface bg-off-white border border-areia font-semibold">Tamanho do texto: Padrão (A+)</button>
+            <button type="button" onclick="document.body.classList.toggle('a11y-contrast')" class="w-full text-left px-3 py-2 rounded-xl sub-surface bg-off-white border border-areia font-semibold">Alto contraste</button>
+            <button type="button" onclick="speakPageSummary()" class="w-full text-left px-3 py-2 rounded-xl bg-verde-profundo text-off-white font-bold">Ouvir em voz alta</button>
+            <button type="button" onclick="stopSpeech()" class="w-full text-left px-3 py-2 rounded-xl sub-surface bg-off-white border border-areia font-semibold">Parar voz</button>
+        </div>
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleThemePref()" id="btnThemePref" aria-label="Alternar preferência entre modo claro e modo escuro" class="px-3.5 h-11 rounded-full bg-verde-escuro hover:bg-verde-vibrante text-off-white shadow-lg border border-salvia/40 flex items-center justify-center font-bold text-xs">
+                Modo: Claro
+            </button>
+            <button type="button" onclick="togglePanel('a11yPanel')" aria-expanded="false" aria-controls="a11yPanel" aria-label="Abrir opções de acessibilidade" class="px-3.5 h-11 rounded-full bg-verde-profundo hover:bg-verde-vibrante text-off-white shadow-xl border-2 border-off-white flex items-center justify-center font-bold text-xs">
+                A+ / Voz
+            </button>
+        </div>
+    </div>
+
+    <footer class="bg-verde-escuro text-areia py-8 border-t border-salvia/20 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <div class="flex items-center gap-2.5">
+                <span class="font-display font-bold text-off-white">LEVARE MOBILIDADE</span>
+                <span class="text-salvia">• “Leveza que acompanha cada deslocamento.”</span>
+            </div>
+            <div class="text-areia/75">Ribas do Rio Pardo – MS • Atendimento 24/7</div>
+        </div>
+    </footer>
+
+    <script>
+        const LEVARE_PRIVATE_API_ENDPOINT = "https://script.google.com/macros/s/AKfycbwmVfEdOI4NZn_mZOOPZWOnrVVVN1V1xwoRkHP8MCiB0Jg-sPI1ZqFS90sJgyZTxolwBQ/exec";
+        const LOCAL_HIST_KEY = "levare_cliente_historico_v1";
+        const THEME_PREF_KEY = "levare_tema_pref_v1";
+        const S5_CONTRACT_KEY = "levare_s5_contrato_v1";
+
+        (function initThemePref() {
+            if (localStorage.getItem(THEME_PREF_KEY) === "dark") {
+                document.body.classList.add("theme-dark");
+            }
+        })();
+
+        function toggleThemePref() {
+            const isDark = document.body.classList.toggle("theme-dark");
+            localStorage.setItem(THEME_PREF_KEY, isDark ? "dark" : "light");
+            updateThemeBtnLabel();
+        }
+
+        function updateThemeBtnLabel() {
+            const btn = document.getElementById("btnThemePref");
+            if (!btn) return;
+            btn.textContent = document.body.classList.contains("theme-dark") ? "Modo: Escuro" : "Modo: Claro";
+        }
+
+        let txtStep = 0;
+        function cycleTextSize() {
+            txtStep = (txtStep + 1) % 3;
+            const htmlEl = document.documentElement;
+            const btn = document.getElementById("btnTextSize");
+            htmlEl.classList.remove("txt-lg", "txt-xl");
+            if (txtStep === 1) {
+                htmlEl.classList.add("txt-lg");
+                if (btn) btn.textContent = "Tamanho do texto: Médio (A+)";
+            } else if (txtStep === 2) {
+                htmlEl.classList.add("txt-xl");
+                if (btn) btn.textContent = "Tamanho do texto: Grande (A+)";
+            } else {
+                if (btn) btn.textContent = "Tamanho do texto: Padrão (A+)";
+            }
+        }
+
+        function formatDateTimeBR(dateStr, timeStr) {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, "0");
+            if (dateStr && dateStr.includes("-")) {
+                const parts = dateStr.split("-");
+                const dd = parts[2] || pad(now.getDate());
+                const mm = parts[1] || pad(now.getMonth() + 1);
+                const yyyy = parts[0] || now.getFullYear();
+                const hhmm = (timeStr && timeStr.includes(":")) ? timeStr.slice(0, 5) : (pad(now.getHours()) + ":" + pad(now.getMinutes()));
+                return `'${dd}/${mm}/${yyyy} ${hhmm}`;
+            }
+            return `'${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        }
+
+        function toggleTip(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const isHidden = el.classList.toggle("hidden");
+            const btn = document.querySelector(`[aria-controls="${id}"]`);
+            if (btn) btn.setAttribute("aria-expanded", String(!isHidden));
+        }
+
+        function togglePanel(id) {
+            const p = document.getElementById(id);
+            if (!p) return;
+            const hidden = p.classList.toggle("hidden");
+            const btn = document.querySelector(`[aria-controls="${id}"]`);
+            if (btn) btn.setAttribute("aria-expanded", String(!hidden));
+        }
+
+        function stopSpeech() {
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        }
+
+        function speakPageSummary() {
+            if (!("speechSynthesis" in window)) return;
+            window.speechSynthesis.cancel();
+            const h1 = document.querySelector("h1")?.textContent || "Levare Mobilidade";
+            const inputs = Array.from(document.querySelectorAll("input, select, textarea")).filter(el => el.type !== "radio" && el.type !== "checkbox");
+            const filled = inputs.map(el => {
+                const lbl = document.querySelector(`label[for="${el.id}"]`)?.textContent?.trim() || "";
+                return el.value ? `${lbl}: ${el.value}` : "";
+            }).filter(Boolean).join(". ");
+            const utter = new SpeechSynthesisUtterance(`${h1}. ${filled || "Preencha os campos do formulário."}`);
+            utter.lang = "pt-BR";
+            window.speechSynthesis.speak(utter);
+        }
+
+        function saveToClientHistory(record) {
+            const existing = JSON.parse(localStorage.getItem(LOCAL_HIST_KEY) || "[]");
+            existing.unshift({ ...record, dataHora: String(record.dataHora).replace(/^'/, "") });
+            localStorage.setItem(LOCAL_HIST_KEY, JSON.stringify(existing));
+        }
+
+        async function sendToSheet(payload) {
+            if (!LEVARE_PRIVATE_API_ENDPOINT) return;
+            try {
+                await fetch(LEVARE_PRIVATE_API_ENDPOINT, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+            } catch (e) {
+                console.error("Erro ao enviar para planilha.", e);
+            }
+        }
+
+        updateThemeBtnLabel();
+
+        document.getElementById("form_s5").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            const govId = "GOV-" + Math.floor(500 + Math.random() * 499);
+            const matEmp = "EMP-" + Math.floor(1000 + Math.random() * 9000);
+            const empresa = document.getElementById("s5Empresa").value.trim();
+            const cc = document.getElementById("s5CC").value.trim();
+            const area = document.getElementById("s5Area").value;
+            const modelo = document.getElementById("s5Modelo").value;
+            const dataQbr = formatDateTimeBR(document.getElementById("s5DataQbr").value, "09:00");
+            const nowIso = new Date().toISOString();
+
+            const rec = {
+                action: "create",
+                id: govId,
+                dataHora: dataQbr,
+                passageiro: area,
+                matricula: "B2B-GOV",
+                empresaCC: `${empresa} (${cc})`,
+                servico: "05. Gestão de Contratos Corporativos",
+                origem: "Governança B2B",
+                destino: "Auditoria & Rateio",
+                agendamento: `${modelo} • ${document.getElementById("s5Diretrizes").value.trim() || "Pré-faturamento + QBR"}`,
+                categoria: "Gestão Contratual",
+                adaptado: "N/A",
+                clusterId: "GOV-B2B",
+                motorista: "Gestão Levare",
+                placa: "---",
+                eta: 0,
+                status: "Diretriz Registrada",
+                matriculaEmpresa: matEmp
+            };
+
+            localStorage.setItem(S5_CONTRACT_KEY, JSON.stringify({
+                id: govId,
+                matriculaEmpresa: matEmp,
+                empresa,
+                cc,
+                area,
+                modelo,
+                createdAt: nowIso
+            }));
+
+            saveToClientHistory(rec);
+            await sendToSheet(rec);
+
+            const box = document.getElementById("s5Msg");
+            box.classList.remove("hidden");
+            box.innerHTML = `
+                <div class="font-display font-bold text-sm">Cadastro concluído — Protocolo ${govId}</div>
+                <div class="text-[11px]"><strong>Matrícula da empresa gerada:</strong> <span class="font-mono font-bold">${matEmp}</span></div>
+                <p class="text-[11px] opacity-85">Use essa matrícula para entrar no portal próprio da empresa.</p>
+                <div class="pt-2">
+                    <a href="portal-empresa.html?matriculaEmpresa=${encodeURIComponent(matEmp)}" class="inline-block px-4 py-2 rounded-xl bg-verde-profundo text-off-white font-bold text-xs">Atalho: Abrir Portal da Empresa</a>
+                </div>
+            `;
+        });
+    </script>
+</body>
+</html>
