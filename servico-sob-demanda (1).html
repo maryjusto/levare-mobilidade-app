@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atendimento Sob Demanda | Levare Mobilidade</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'verde-profundo': '#35483F',
+                        'verde-escuro': '#24332C',
+                        'verde-vibrante': '#466154',
+                        'salvia': '#A8B5A0',
+                        'salvia-vibrante': '#B8C7AF',
+                        'areia': '#E9E4D9',
+                        'off-white': '#FAF9F5',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { font-size: 16px; }
+        html.txt-lg { font-size: 19px; }
+        html.txt-xl { font-size: 22px; }
+        body { background-color: #FAF9F5; color: #35483F; font-family: 'Inter', sans-serif; }
+        h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        body.theme-dark { background-color: #1A241F !important; color: #E9E4D9 !important; }
+        body.theme-dark .card-surface { background-color: #24332C !important; border-color: #466154 !important; color: #E9E4D9 !important; }
+        body.theme-dark .sub-surface { background-color: #1A241F !important; border-color: #466154 !important; color: #E9E4D9 !important; }
+        body.theme-dark input, body.theme-dark select, body.theme-dark textarea {
+            background-color: #1A241F !important;
+            color: #FAF9F5 !important;
+            border-color: #466154 !important;
+        }
+        body.theme-dark .chip-btn { background-color: #35483F !important; color: #FAF9F5 !important; border-color: #466154 !important; }
+        body.theme-dark .chip-btn:hover { background-color: #466154 !important; }
+
+        body.a11y-contrast { background-color: #FFFFFF !important; color: #000000 !important; }
+        body.a11y-contrast .card-surface, body.a11y-contrast .sub-surface { background-color: #FFFFFF !important; color: #000000 !important; border-color: #000000 !important; }
+        body.a11y-contrast input, body.a11y-contrast select, body.a11y-contrast textarea {
+            background-color: #FFFFFF !important; color: #000000 !important; border-color: #000000 !important;
+        }
+
+        .help-tip { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 9999px; background: #E9E4D9; color: #35483F; font-size: 10px; font-weight: 800; margin-left: 5px; cursor: pointer; border: 1px solid #A8B5A0; }
+        .help-tip:hover, .help-tip:focus { background: #35483F; color: #FAF9F5; outline: 2px solid #A8B5A0; }
+        .chip-btn { background: #FAF9F5; border: 1px solid #E9E4D9; color: #35483F; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 600; cursor: pointer; }
+        .chip-btn:hover { background: #E9E4D9; border-color: #A8B5A0; }
+        .car-div-icon { background: #35483F; color: #FAF9F5; border: 2px solid #FAF9F5; border-radius: 9999px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 13px; box-shadow: 0 2px 6px rgba(0,0,0,0.35); }
+    </style>
+</head><body class="antialiased selection:bg-salvia selection:text-verde-profundo min-h-screen flex flex-col">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-verde-profundo focus:text-off-white focus:px-4 focus:py-2 focus:rounded-lg">Pular para o conteúdo principal</a>
+    <header class="sticky top-0 z-50 bg-verde-profundo text-off-white border-b border-salvia/20 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <a href="index.html" class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-verde-escuro border border-salvia/30 flex items-center justify-center shadow">
+                    <svg class="w-6 h-6 text-off-white" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                        <path d="M6 27H14M4 32H11" stroke="#A8B5A0" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M14 25C14 20.5817 17.5817 17 22 17H32.5C35.2 17 37.6 18.4 39 20.7L41.8 25.3C42.6 26.5 43 27.9 43 29.3V31C43 32.1046 42.1046 33 41 33H38.5" stroke="#FAF9F5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M14 25V31C14 32.1046 14.8954 33 16 33H18.5" stroke="#FAF9F5" stroke-width="2.8" stroke-linecap="round"/>
+                        <path d="M23.5 33H33.5" stroke="#FAF9F5" stroke-width="2.8" stroke-linecap="round"/>
+                        <circle cx="21" cy="33" r="3" fill="#A8B5A0" stroke="#FAF9F5" stroke-width="2"/>
+                        <circle cx="36" cy="33" r="3" fill="#A8B5A0" stroke="#FAF9F5" stroke-width="2"/>
+                        <path d="M21 23H35.5" stroke="#A8B5A0" stroke-width="2.2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-display font-extrabold text-lg tracking-tight">LEVARE</span>
+                        <span class="text-[10px] font-bold uppercase tracking-widest bg-salvia text-verde-escuro px-2 py-0.5 rounded">Mobilidade</span>
+                    </div>
+                    <p class="text-[11px] text-areia/80">Ribas do Rio Pardo – MS</p>
+                </div>
+            </a>
+            <nav aria-label="Navegação principal" class="flex flex-wrap items-center gap-1 bg-verde-escuro p-1.5 rounded-xl border border-salvia/25 text-[11px] font-display font-semibold">
+                <a href="index.html" class="px-2.5 py-1.5 rounded-lg transition-all text-areia hover:bg-verde-escuro/70 hover:text-off-white">Início</a>
+                <a href="servico-turnos.html" class="px-2.5 py-1.5 rounded-lg transition-all text-areia hover:bg-verde-escuro/70 hover:text-off-white">01. Turnos</a>
+                <a href="servico-sob-demanda.html" class="px-2.5 py-1.5 rounded-lg transition-all bg-salvia text-verde-escuro font-bold shadow-sm">02. Sob Demanda</a>
+                <a href="servico-executivo-aeroporto.html" class="px-2.5 py-1.5 rounded-lg transition-all text-areia hover:bg-verde-escuro/70 hover:text-off-white">03. Executivo &amp; Aero</a>
+                <a href="servico-equipes-tecnicas.html" class="px-2.5 py-1.5 rounded-lg transition-all text-areia hover:bg-verde-escuro/70 hover:text-off-white">04. Equipes Técnicas</a>
+                <a href="servico-gestao-contratos.html" class="px-2.5 py-1.5 rounded-lg transition-all text-areia hover:bg-verde-escuro/70 hover:text-off-white">05. Governança B2B</a>
+                <a href="historico.html" class="px-2.5 py-1.5 rounded-lg transition-all text-areia hover:bg-verde-escuro/70 hover:text-off-white">Histórico</a>
+            </nav>
+        </div>
+    </header>
+    <main id="main-content" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 grid lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-6 card-surface bg-white border border-areia rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
+            <div class="border-b border-areia pb-3 flex flex-wrap items-start justify-between gap-2">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-verde-vibrante">Serviço 02 • Prontidão 24/7</span>
+                    <h1 class="font-display font-extrabold text-xl sm:text-2xl mt-0.5">Atendimento Sob Demanda</h1>
+                </div>
+                <button type="button" onclick="toggleTip('s2Guide')" aria-expanded="false" aria-controls="s2Guide" class="text-[11px] font-bold px-2.5 py-1 rounded-lg sub-surface bg-off-white border border-areia">Passo a passo</button>
+            </div>
+            <div id="s2Guide" class="hidden p-3 rounded-xl sub-surface bg-off-white border border-areia text-[11px] space-y-1">
+                <div><strong>1.</strong> Preencha colaborador e matrícula/CC.</div>
+                <div><strong>2.</strong> Escolha modalidade, origem e destino.</div>
+                <div><strong>3.</strong> Escolha se quer ir acompanhado (vendo quem está por perto) ou sozinho e dispare.</div>
+            </div>
+            <form id="form_s2" class="space-y-4 text-xs">
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="s2Nome" class="font-bold uppercase">Colaborador</label><button type="button" class="help-tip" onclick="toggleTip('t_s2_nome')" aria-expanded="false" aria-controls="t_s2_nome" aria-label="Ajuda sobre este campo">?</button><div id="t_s2_nome" class="hidden mt-1 mb-2 p-2.5 rounded-xl sub-surface bg-areia/75 border border-salvia text-[11px] font-normal">Nome do colaborador.</div>
+                        <input type="text" id="s2Nome" required class="w-full mt-1 px-3 py-2.5 rounded-xl bg-off-white border border-areia">
+                    </div>
+                    <div>
+                        <label for="s2Mat" class="font-bold uppercase">Matrícula / CC</label><button type="button" class="help-tip" onclick="toggleTip('t_s2_mat')" aria-expanded="false" aria-controls="t_s2_mat" aria-label="Ajuda sobre este campo">?</button><div id="t_s2_mat" class="hidden mt-1 mb-2 p-2.5 rounded-xl sub-surface bg-areia/75 border border-salvia text-[11px] font-normal">Matrícula e centro de custo.</div>
+                        <input type="text" id="s2Mat" required class="w-full mt-1 px-3 py-2.5 rounded-xl bg-off-white border border-areia">
+                    </div>
+                </div>
+                <div>
+                    <label for="s2Modalidade" class="font-bold uppercase">Modalidade</label>
+                    <select id="s2Modalidade" onchange="refresh_s2()" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-off-white border border-areia font-semibold">
+                        <option value="Emergencial Imediato (20–40 min)">Emergencial Imediato (20–40 min)</option>
+                        <option value="Hora Extra no Dia (1h–4h antes)">Hora Extra no Dia (1h–4h antes)</option>
+                        <option value="Agendamento Flexível (4h–24h)">Agendamento Flexível (4h–24h)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="s2Origem" class="font-bold uppercase">Origem</label><button type="button" class="help-tip" onclick="toggleTip('t_s2_orig')" aria-expanded="false" aria-controls="t_s2_orig" aria-label="Ajuda sobre este campo">?</button><div id="t_s2_orig" class="hidden mt-1 mb-2 p-2.5 rounded-xl sub-surface bg-areia/75 border border-salvia text-[11px] font-normal">Endereço ou portaria de saída.</div>
+                    <input type="text" id="s2Origem" required oninput="refresh_s2()" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-off-white border border-areia font-medium">
+                </div>
+                <div>
+                    <label for="s2Destino" class="font-bold uppercase">Destino</label><button type="button" class="help-tip" onclick="toggleTip('t_s2_dest')" aria-expanded="false" aria-controls="t_s2_dest" aria-label="Ajuda sobre este campo">?</button><div id="t_s2_dest" class="hidden mt-1 mb-2 p-2.5 rounded-xl sub-surface bg-areia/75 border border-salvia text-[11px] font-normal">Endereço de destino ou retorno.</div>
+                    <input type="text" id="s2Destino" required oninput="refresh_s2()" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-off-white border border-areia font-medium">
+                </div>
+                
+                <div class="sub-surface bg-off-white p-3.5 rounded-2xl border border-areia space-y-2.5">
+                    <div class="font-bold uppercase text-[11px]">Companhia na rota</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer"><input type="radio" name="s2Companhia" value="Acompanhado" checked onchange="refresh_s2()" class="peer sr-only"><div class="text-center py-2 rounded-xl border border-areia bg-white peer-checked:bg-verde-profundo peer-checked:text-off-white font-bold">Aceitar ir acompanhado</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="s2Companhia" value="Sozinho" onchange="refresh_s2()" class="peer sr-only"><div class="text-center py-2 rounded-xl border border-areia bg-white peer-checked:bg-verde-profundo peer-checked:text-off-white font-bold">Ir sozinho</div></label>
+                    </div>
+                    <div id="s2NearbyBlock" class="space-y-1.5 pt-1">
+                        <div class="text-[11px] font-semibold">Pessoas por perto na mesma rota/região:</div>
+                        <div id="s2NearbyList" class="space-y-1.5 text-[11px]"></div>
+                    </div>
+                    <div id="s2NearbySummary" class="text-[11px] font-semibold opacity-85"></div>
+                </div>
+                <div class="sub-surface bg-off-white p-3.5 rounded-2xl border border-areia space-y-2">
+                    <div class="font-bold uppercase text-[11px]">Horário</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer"><input type="radio" name="s2HoraTipo" value="Imediato" checked onchange="toggleSched_s2()" class="peer sr-only"><div class="text-center py-2 rounded-xl border border-areia bg-white peer-checked:bg-verde-profundo peer-checked:text-off-white font-bold">Acionar Agora</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="s2HoraTipo" value="Agendado" onchange="toggleSched_s2()" class="peer sr-only"><div class="text-center py-2 rounded-xl border border-areia bg-white peer-checked:bg-verde-profundo peer-checked:text-off-white font-bold">Programado</div></label>
+                    </div>
+                    <div id="s2SchedBox" class="hidden grid grid-cols-2 gap-2 pt-1">
+                        <input type="date" id="s2Data" aria-label="Data" class="px-3 py-2 rounded-xl bg-white border border-areia">
+                        <input type="time" id="s2Hora" aria-label="Hora" class="px-3 py-2 rounded-xl bg-white border border-areia">
+                    </div>
+                </div>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl sub-surface bg-areia/60 border border-areia cursor-pointer font-semibold">
+                    <input type="checkbox" id="s2Pcd" onchange="refresh_s2()" class="w-4 h-4 rounded accent-verde-profundo">
+                    <span>Carro Adaptado (PCD)</span>
+                </label>
+                <button type="submit" class="w-full bg-verde-profundo hover:bg-verde-vibrante text-off-white font-display font-bold text-sm py-3.5 rounded-xl shadow-md">
+                    Disparar Chamado
+                </button>
+            </form>
+            <div id="s2Msg" role="alert" class="hidden p-4 rounded-2xl sub-surface bg-areia/80 border border-verde-profundo/25 text-xs"></div>
+        </div>
+        <div class="lg:col-span-6 card-surface bg-white border border-areia rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-areia pb-3">
+                <h2 class="font-display font-bold text-base">Mapa da Rota</h2>
+                <span id="s2EtaBadge" class="text-xs font-extrabold sub-surface bg-areia px-3 py-1 rounded-lg">ETA: 9 min</span>
+            </div>
+            
+                <div class="space-y-3">
+                    <div id="map_s2" class="w-full h-72 rounded-2xl border border-areia overflow-hidden z-0"></div>
+                    <div class="flex flex-wrap items-center justify-between gap-3 sub-surface bg-off-white border border-areia rounded-2xl px-4 py-3 text-xs">
+                        <div>
+                            <div class="font-bold" id="s2DriverInfo">Motorista: André Luiz Barbosa</div>
+                            <div class="text-[11px] opacity-85 mt-0.5">Placa: <strong id="s2PlateInfo">RRP-5D90</strong> • <span id="s2MapOrig">Origem</span> → <span id="s2MapDest">Destino</span></div>
+                        </div>
+                        <button type="button" onclick="shareTrajectory('Sob Demanda • ' + (s2Origem.value||'Origem') + ' → ' + (s2Destino.value||'Destino'))" class="px-3.5 py-2 rounded-xl bg-verde-profundo hover:bg-verde-vibrante text-off-white font-bold text-xs shadow-sm">
+                            Compartilhar trajeto
+                        </button>
+                    </div>
+                    <div id="shareFeedback" role="status" class="hidden text-[11px] font-semibold sub-surface bg-areia/70 px-3 py-2 rounded-xl"></div>
+                </div>
+        </div>
+    </main>
+
+    <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2">
+        <div id="a11yPanel" class="hidden w-64 card-surface bg-white border-2 border-verde-profundo rounded-2xl p-4 shadow-xl text-xs space-y-2" role="dialog" aria-label="Opções de acessibilidade">
+            <div class="font-display font-extrabold text-sm flex justify-between items-center border-b border-areia pb-2">
+                <span>Acessibilidade</span>
+                <button type="button" onclick="togglePanel('a11yPanel')" class="text-xs font-bold px-2 py-0.5 rounded bg-areia text-verde-profundo" aria-label="Fechar">✕</button>
+            </div>
+            <button type="button" onclick="cycleTextSize()" id="btnTextSize" class="w-full text-left px-3 py-2 rounded-xl sub-surface bg-off-white border border-areia font-semibold">Tamanho do texto: Padrão (A+)</button>
+            <button type="button" onclick="document.body.classList.toggle('a11y-contrast')" class="w-full text-left px-3 py-2 rounded-xl sub-surface bg-off-white border border-areia font-semibold">Alto contraste</button>
+            <button type="button" onclick="speakPageSummary()" class="w-full text-left px-3 py-2 rounded-xl bg-verde-profundo text-off-white font-bold">Ouvir em voz alta</button>
+            <button type="button" onclick="stopSpeech()" class="w-full text-left px-3 py-2 rounded-xl sub-surface bg-off-white border border-areia font-semibold">Parar voz</button>
+        </div>
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleThemePref()" id="btnThemePref" aria-label="Alternar preferência entre modo claro e modo escuro" class="px-3.5 h-11 rounded-full bg-verde-escuro hover:bg-verde-vibrante text-off-white shadow-lg border border-salvia/40 flex items-center justify-center font-bold text-xs">
+                Modo: Claro
+            </button>
+            <button type="button" onclick="togglePanel('a11yPanel')" aria-expanded="false" aria-controls="a11yPanel" aria-label="Abrir opções de acessibilidade" class="px-3.5 h-11 rounded-full bg-verde-profundo hover:bg-verde-vibrante text-off-white shadow-xl border-2 border-off-white flex items-center justify-center font-bold text-xs">
+                A+ / Voz
+            </button>
+        </div>
+    </div>
+    <footer class="bg-verde-escuro text-areia py-8 border-t border-salvia/20 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <div class="flex items-center gap-2.5">
+                <span class="font-display font-bold text-off-white">LEVARE MOBILIDADE</span>
+                <span class="text-salvia">• “Leveza que acompanha cada deslocamento.”</span>
+            </div>
+            <div class="text-areia/75">Ribas do Rio Pardo – MS • Atendimento 24/7</div>
+        </div>
+    </footer>
+    <script>
+        
+const LEVARE_PRIVATE_API_ENDPOINT = "https://script.google.com/macros/s/AKfycbwmVfEdOI4NZn_mZOOPZWOnrVVVN1V1xwoRkHP8MCiB0Jg-sPI1ZqFS90sJgyZTxolwBQ/exec";
+const LOCAL_HIST_KEY = "levare_cliente_historico_v1";
+const THEME_PREF_KEY = "levare_tema_pref_v1";
+const S5_CONTRACT_KEY = "levare_s5_contrato_v1";
+
+(function initThemePref() {
+    if (localStorage.getItem(THEME_PREF_KEY) === "dark") {
+        document.body.classList.add("theme-dark");
+    }
+})();
+
+function toggleThemePref() {
+    const isDark = document.body.classList.toggle("theme-dark");
+    localStorage.setItem(THEME_PREF_KEY, isDark ? "dark" : "light");
+    updateThemeBtnLabel();
+}
+
+function updateThemeBtnLabel() {
+    const btn = document.getElementById("btnThemePref");
+    if (!btn) return;
+    btn.textContent = document.body.classList.contains("theme-dark") ? "Modo: Escuro" : "Modo: Claro";
+}
+
+let txtStep = 0;
+function cycleTextSize() {
+    txtStep = (txtStep + 1) % 3;
+    const htmlEl = document.documentElement;
+    const btn = document.getElementById("btnTextSize");
+    htmlEl.classList.remove("txt-lg", "txt-xl");
+    if (txtStep === 1) {
+        htmlEl.classList.add("txt-lg");
+        if (btn) btn.textContent = "Tamanho do texto: Médio (A+)";
+    } else if (txtStep === 2) {
+        htmlEl.classList.add("txt-xl");
+        if (btn) btn.textContent = "Tamanho do texto: Grande (A+)";
+    } else {
+        if (btn) btn.textContent = "Tamanho do texto: Padrão (A+)";
+    }
+}
+
+function updateNearbyPeople(blockId, listId, summaryId, origText, radioName) {
+    const blockEl = document.getElementById(blockId);
+    const listEl = document.getElementById(listId);
+    const sumEl = document.getElementById(summaryId);
+    const choice = document.querySelector(`input[name="${radioName}"]:checked`)?.value || "Acompanhado";
+    const base = (origText || "").trim() || "sua região";
+
+    if (choice === "Sozinho") {
+        if (blockEl) blockEl.classList.add("hidden");
+        if (listEl) listEl.innerHTML = "";
+        if (sumEl) sumEl.textContent = "Você escolheu ir sozinho.";
+        return "Sozinho";
+    }
+
+    if (blockEl) blockEl.classList.remove("hidden");
+    const candidates = [
+        { nome: "Passageiro próximo 1", dist: "350 m", rota: base },
+        { nome: "Passageiro próximo 2", dist: "700 m", rota: base }
+    ];
+    if (listEl) {
+        listEl.innerHTML = candidates.map(c =>
+            `<div class="px-2.5 py-1.5 rounded-lg bg-white border border-areia flex justify-between"><span>${c.nome} • ${c.rota}</span><span class="font-semibold">~${c.dist}</span></div>`
+        ).join("");
+    }
+    if (sumEl) {
+        sumEl.textContent = `Acompanhado (${candidates.length} pessoas próximas na rota).`;
+    }
+    return `Acompanhado (${candidates.length} pessoas próximas)`;
+}
+
+const KNOWN_COORDS = [
+    { keys: ["cgr", "campo grande", "aeroporto int"], lat: -20.4687, lng: -54.6725 },
+    { keys: ["tjl", "três lagoas", "tres lagoas"], lat: -20.7589, lng: -51.6714 },
+    { keys: ["dourados"], lat: -22.2006, lng: -54.9264 },
+    { keys: ["bonito"], lat: -21.2456, lng: -56.4506 },
+    { keys: ["suzano", "planta", "portaria", "administrativo"], lat: -20.4435, lng: -53.7600 },
+    { keys: ["florestal", "viveiro"], lat: -20.5100, lng: -53.8300 },
+    { keys: ["vista alegre"], lat: -20.4390, lng: -53.7680 },
+    { keys: ["são joaquim", "sao joaquim"], lat: -20.4480, lng: -53.7560 },
+    { keys: ["vila industrial"], lat: -20.4350, lng: -53.7520 },
+    { keys: ["ribas", "centro", "hotel", "pousada", "rodoviária", "rodoviaria"], lat: -20.4422, lng: -53.7611 }
+];
+
+function lookupCoords(text, offsetLat, offsetLng) {
+    const low = (text || "").toLowerCase();
+    for (const item of KNOWN_COORDS) {
+        if (item.keys.some(k => low.includes(k))) {
+            return [item.lat + offsetLat, item.lng + offsetLng];
+        }
+    }
+    return [-20.4422 + offsetLat, -53.7611 + offsetLng];
+}
+
+function initLevareMap(mapContainerId) {
+    const el = document.getElementById(mapContainerId);
+    if (!el || typeof L === "undefined") return { updateRoute: () => {} };
+    const map = L.map(mapContainerId).setView([-20.4422, -53.7611], 12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: "&copy; OpenStreetMap"
+    }).addTo(map);
+
+    let routeLine = null, origMarker = null, destMarker = null, carMarker = null, animTimer = null;
+    const carIcon = L.divIcon({
+        className: "",
+        html: '<div class="car-div-icon">🚐</div>',
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+    });
+
+    function updateRoute(origText, destText) {
+        const a = lookupCoords(origText, 0.004, -0.005);
+        const b = lookupCoords(destText, -0.004, 0.006);
+        const mid = [(a[0] + b[0]) / 2 + 0.005, (a[1] + b[1]) / 2 - 0.004];
+        const pts = [a, mid, b];
+
+        if (routeLine) map.removeLayer(routeLine);
+        if (origMarker) map.removeLayer(origMarker);
+        if (destMarker) map.removeLayer(destMarker);
+        if (carMarker) map.removeLayer(carMarker);
+        if (animTimer) clearInterval(animTimer);
+
+        routeLine = L.polyline(pts, { color: "#35483F", weight: 4, dashArray: "8, 6" }).addTo(map);
+        origMarker = L.circleMarker(a, { radius: 6, color: "#35483F", fillColor: "#A8B5A0", fillOpacity: 1 }).addTo(map).bindPopup("Origem: " + (origText || "Ponto A"));
+        destMarker = L.circleMarker(b, { radius: 7, color: "#24332C", fillColor: "#466154", fillOpacity: 1 }).addTo(map).bindPopup("Destino: " + (destText || "Ponto B"));
+
+        let step = 0;
+        const steps = 60;
+        const getPos = (t) => {
+            const u = 1 - t;
+            return [u*u*a[0] + 2*u*t*mid[0] + t*t*b[0], u*u*a[1] + 2*u*t*mid[1] + t*t*b[1]];
+        };
+        carMarker = L.marker(a, { icon: carIcon }).addTo(map);
+        animTimer = setInterval(() => {
+            step = (step + 1) % (steps + 1);
+            carMarker.setLatLng(getPos(step / steps));
+        }, 110);
+
+        map.fitBounds(L.latLngBounds([a, b]).pad(0.25));
+    }
+
+    return { updateRoute };
+}
+
+async function shareTrajectory(summaryText) {
+    const fb = document.getElementById("shareFeedback");
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: "Trajeto • Levare Mobilidade", text: summaryText });
+            if (fb) { fb.classList.remove("hidden"); fb.textContent = "Trajeto compartilhado."; }
+            return;
+        } catch (e) {}
+    }
+    if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(summaryText);
+        if (fb) { fb.classList.remove("hidden"); fb.textContent = "Resumo copiado: " + summaryText; }
+    } else if (fb) {
+        fb.classList.remove("hidden");
+        fb.textContent = summaryText;
+    }
+}
+
+function formatDateTimeBR(dateStr, timeStr) {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    if (dateStr && dateStr.includes("-")) {
+        const parts = dateStr.split("-");
+        const dd = parts[2] || pad(now.getDate());
+        const mm = parts[1] || pad(now.getMonth() + 1);
+        const yyyy = parts[0] || now.getFullYear();
+        const hhmm = (timeStr && timeStr.includes(":")) ? timeStr.slice(0, 5) : (pad(now.getHours()) + ":" + pad(now.getMinutes()));
+        return `'${dd}/${mm}/${yyyy} ${hhmm}`;
+    }
+    return `'${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+}
+
+function toggleTip(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const isHidden = el.classList.toggle("hidden");
+    const btn = document.querySelector(`[aria-controls="${id}"]`);
+    if (btn) btn.setAttribute("aria-expanded", String(!isHidden));
+}
+
+function togglePanel(id) {
+    const p = document.getElementById(id);
+    if (!p) return;
+    const hidden = p.classList.toggle("hidden");
+    const btn = document.querySelector(`[aria-controls="${id}"]`);
+    if (btn) btn.setAttribute("aria-expanded", String(!hidden));
+}
+
+function stopSpeech() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+function speakPageSummary() {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const h1 = document.querySelector("h1")?.textContent || "Levare Mobilidade";
+    const inputs = Array.from(document.querySelectorAll("input, select, textarea")).filter(el => el.type !== "radio" && el.type !== "checkbox");
+    const filled = inputs.map(el => {
+        const lbl = document.querySelector(`label[for="${el.id}"]`)?.textContent?.trim() || "";
+        return el.value ? `${lbl}: ${el.value}` : "";
+    }).filter(Boolean).join(". ");
+    const utter = new SpeechSynthesisUtterance(`${h1}. ${filled || "Preencha os campos do formulário."}`);
+    utter.lang = "pt-BR";
+    window.speechSynthesis.speak(utter);
+}
+
+function fillInput(inputId, val, cb) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    el.value = val;
+    if (typeof cb === "function") cb();
+}
+
+function saveToClientHistory(record) {
+    const existing = JSON.parse(localStorage.getItem(LOCAL_HIST_KEY) || "[]");
+    existing.unshift({ ...record, dataHora: String(record.dataHora).replace(/^'/, "") });
+    localStorage.setItem(LOCAL_HIST_KEY, JSON.stringify(existing));
+}
+
+async function sendToSheet(payload) {
+    if (!LEVARE_PRIVATE_API_ENDPOINT) return;
+    try {
+        await fetch(LEVARE_PRIVATE_API_ENDPOINT, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+    } catch (e) {
+        console.error("Erro ao enviar para planilha.", e);
+    }
+}
+
+function showReceipt(containerId, rec) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    const dh = String(rec.dataHora).replace(/^'/, "");
+    const summaryText = `Protocolo: ${rec.id} | Data/Hora: ${dh} | Serviço: ${rec.servico} | Origem: ${rec.origem} | Destino: ${rec.destino} | Motorista: ${rec.motorista} | Placa: ${rec.placa}`;
+    box.classList.remove("hidden");
+    box.innerHTML = `
+        <div class="font-display font-bold text-sm mb-1">Solicitação registrada — Protocolo ${rec.id}</div>
+        <div class="space-y-0.5 text-[11px]">
+            <div><strong>Data e Hora:</strong> ${dh}</div>
+            <div><strong>Rota:</strong> ${rec.origem} → ${rec.destino}</div>
+            <div><strong>Motorista e Placa:</strong> ${rec.motorista} (${rec.placa})</div>
+            <div><strong>Status:</strong> ${rec.status}</div>
+        </div>
+        <p class="text-[10px] opacity-80 mt-2">Quando a corrida for concluída, você poderá avaliá-la de 1 a 5 estrelas no Histórico.</p>
+        <div class="flex flex-wrap gap-2 mt-3">
+            <button type="button" onclick="shareTrajectory('${summaryText.replace(/'/g,"")}')" class="px-3 py-1.5 rounded-lg bg-verde-profundo text-off-white font-bold text-[11px]">Compartilhar comprovante</button>
+            <a href="historico.html" class="px-3 py-1.5 rounded-lg bg-white border border-areia text-verde-profundo font-bold text-[11px]">Ver Histórico &amp; Avaliar</a>
+        </div>
+    `;
+}
+
+updateThemeBtnLabel();
+
+        const mapCtl = initLevareMap("map_s2");
+        let etaVal = 9;
+        function toggleSched_s2() {
+            document.getElementById("s2SchedBox").classList.toggle("hidden", document.querySelector('input[name="s2HoraTipo"]:checked').value !== "Agendado");
+        }
+        function refresh_s2() {
+            const o = document.getElementById("s2Origem").value.trim() || "Origem";
+            const d = document.getElementById("s2Destino").value.trim() || "Destino";
+            const pcd = document.getElementById("s2Pcd").checked;
+            etaVal = pcd ? 5 : 9;
+            document.getElementById("s2EtaBadge").textContent = "ETA: " + etaVal + " min";
+            document.getElementById("s2DriverInfo").textContent = "Motorista: " + (pcd ? "Rodrigo Alves Nogueira" : "André Luiz Barbosa");
+            document.getElementById("s2PlateInfo").textContent = pcd ? "RRP-7B88" : "RRP-5D90";
+            document.getElementById("s2MapOrig").textContent = o;
+            document.getElementById("s2MapDest").textContent = d;
+            updateNearbyPeople("s2NearbyBlock", "s2NearbyList", "s2NearbySummary", o, "s2Companhia");
+            mapCtl.updateRoute(o, d);
+        }
+        document.getElementById("form_s2").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            const o = document.getElementById("s2Origem").value.trim();
+            const d = document.getElementById("s2Destino").value.trim();
+            const compStatus = updateNearbyPeople("s2NearbyBlock", "s2NearbyList", "s2NearbySummary", o, "s2Companhia");
+            const pcd = document.getElementById("s2Pcd").checked;
+            const horaTipo = document.querySelector('input[name="s2HoraTipo"]:checked').value;
+            const sched = horaTipo === "Agendado" ? formatDateTimeBR(document.getElementById("s2Data").value, document.getElementById("s2Hora").value) : formatDateTimeBR(null, null);
+            const rec = {
+                action: "create",
+                id: "LEV-" + Math.floor(9300 + Math.random() * 600),
+                dataHora: sched,
+                passageiro: document.getElementById("s2Nome").value.trim(),
+                matricula: document.getElementById("s2Mat").value.split("/")[0].trim(),
+                empresaCC: document.getElementById("s2Mat").value.trim(),
+                servico: "02. Atendimento Sob Demanda",
+                origem: o,
+                destino: d,
+                agendamento: `${document.getElementById("s2Modalidade").value} • ${compStatus}`,
+                categoria: pcd ? "Carro Adaptado (PCD)" : "Sedan Executivo",
+                adaptado: pcd ? "Sim (PCD)" : "Não",
+                clusterId: compStatus.startsWith("Sozinho") ? "SOZINHO" : "CLU-EXTRA",
+                motorista: pcd ? "Rodrigo Alves Nogueira" : "André Luiz Barbosa",
+                placa: pcd ? "RRP-7B88" : "RRP-5D90",
+                eta: horaTipo === "Agendado" ? 0 : etaVal,
+                status: horaTipo === "Agendado" ? "Programado" : "Motorista a Caminho"
+            };
+            saveToClientHistory(rec);
+            await sendToSheet(rec);
+            showReceipt("s2Msg", rec);
+        });
+        refresh_s2();
+    </script>
+</body></html>
