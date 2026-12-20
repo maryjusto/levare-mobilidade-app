@@ -7,6 +7,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -35,6 +37,7 @@
         html.txt-xl { font-size: 22px; }
         body { background-color: #FAF9F5; color: #35483F; font-family: 'Inter', sans-serif; }
         h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+
         body.theme-dark { background-color: #1A241F !important; color: #E9E4D9 !important; }
         body.theme-dark .card-surface { background-color: #24332C !important; border-color: #466154 !important; color: #E9E4D9 !important; }
         body.theme-dark .sub-surface { background-color: #1A241F !important; border-color: #466154 !important; color: #E9E4D9 !important; }
@@ -43,16 +46,22 @@
             color: #FAF9F5 !important;
             border-color: #466154 !important;
         }
+        body.theme-dark .chip-btn { background-color: #35483F !important; color: #FAF9F5 !important; border-color: #466154 !important; }
+        body.theme-dark .chip-btn:hover { background-color: #466154 !important; }
+
         body.a11y-contrast { background-color: #FFFFFF !important; color: #000000 !important; }
         body.a11y-contrast .card-surface, body.a11y-contrast .sub-surface { background-color: #FFFFFF !important; color: #000000 !important; border-color: #000000 !important; }
         body.a11y-contrast input, body.a11y-contrast select, body.a11y-contrast textarea {
             background-color: #FFFFFF !important; color: #000000 !important; border-color: #000000 !important;
         }
+
         .help-tip { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 9999px; background: #E9E4D9; color: #35483F; font-size: 10px; font-weight: 800; margin-left: 5px; cursor: pointer; border: 1px solid #A8B5A0; }
         .help-tip:hover, .help-tip:focus { background: #35483F; color: #FAF9F5; outline: 2px solid #A8B5A0; }
+        .chip-btn { background: #FAF9F5; border: 1px solid #E9E4D9; color: #35483F; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 600; cursor: pointer; }
+        .chip-btn:hover { background: #E9E4D9; border-color: #A8B5A0; }
+        .car-div-icon { background: #35483F; color: #FAF9F5; border: 2px solid #FAF9F5; border-radius: 9999px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 13px; box-shadow: 0 2px 6px rgba(0,0,0,0.35); }
     </style>
-</head>
-<body class="antialiased selection:bg-salvia selection:text-verde-profundo min-h-screen flex flex-col">
+</head><body class="antialiased selection:bg-salvia selection:text-verde-profundo min-h-screen flex flex-col">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-verde-profundo focus:text-off-white focus:px-4 focus:py-2 focus:rounded-lg">Pular para o conteúdo principal</a>
     <header class="sticky top-0 z-50 bg-verde-profundo text-off-white border-b border-salvia/20 shadow-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -87,7 +96,6 @@
             </nav>
         </div>
     </header>
-
     <main id="main-content" class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
         <div class="card-surface bg-white border border-areia rounded-3xl p-7 sm:p-9 shadow-sm space-y-6">
             <div class="border-b border-areia pb-4 flex flex-wrap items-start justify-between gap-2">
@@ -170,7 +178,6 @@
             </button>
         </div>
     </div>
-
     <footer class="bg-verde-escuro text-areia py-8 border-t border-salvia/20 mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
             <div class="flex items-center gap-2.5">
@@ -180,117 +187,301 @@
             <div class="text-areia/75">Ribas do Rio Pardo – MS • Atendimento 24/7</div>
         </div>
     </footer>
-
     <script>
-        const LEVARE_PRIVATE_API_ENDPOINT = "https://script.google.com/macros/s/AKfycbwmVfEdOI4NZn_mZOOPZWOnrVVVN1V1xwoRkHP8MCiB0Jg-sPI1ZqFS90sJgyZTxolwBQ/exec";
-        const LOCAL_HIST_KEY = "levare_cliente_historico_v1";
-        const THEME_PREF_KEY = "levare_tema_pref_v1";
-        const S5_CONTRACT_KEY = "levare_s5_contrato_v1";
+        
+const LEVARE_PRIVATE_API_ENDPOINT = "https://script.google.com/macros/s/AKfycbwn7iD4n3ntm-VczFdFE3OvTel2XEnwLNvhsnpjoqBr3veYQNqF4_ognCfMeoO0VKfxjg/exec";
+const LOCAL_HIST_KEY = "levare_cliente_historico_v1";
+const THEME_PREF_KEY = "levare_tema_pref_v1";
+const S5_CONTRACT_KEY = "levare_s5_contrato_v1";
 
-        (function initThemePref() {
-            if (localStorage.getItem(THEME_PREF_KEY) === "dark") {
-                document.body.classList.add("theme-dark");
-            }
-        })();
+(function initThemePref() {
+    if (localStorage.getItem(THEME_PREF_KEY) === "dark") {
+        document.body.classList.add("theme-dark");
+    }
+})();
 
-        function toggleThemePref() {
-            const isDark = document.body.classList.toggle("theme-dark");
-            localStorage.setItem(THEME_PREF_KEY, isDark ? "dark" : "light");
-            updateThemeBtnLabel();
+function toggleThemePref() {
+    const isDark = document.body.classList.toggle("theme-dark");
+    localStorage.setItem(THEME_PREF_KEY, isDark ? "dark" : "light");
+    updateThemeBtnLabel();
+}
+
+function updateThemeBtnLabel() {
+    const btn = document.getElementById("btnThemePref");
+    if (!btn) return;
+    btn.textContent = document.body.classList.contains("theme-dark") ? "Modo: Escuro" : "Modo: Claro";
+}
+
+let txtStep = 0;
+function cycleTextSize() {
+    txtStep = (txtStep + 1) % 3;
+    const htmlEl = document.documentElement;
+    const btn = document.getElementById("btnTextSize");
+    htmlEl.classList.remove("txt-lg", "txt-xl");
+    if (txtStep === 1) {
+        htmlEl.classList.add("txt-lg");
+        if (btn) btn.textContent = "Tamanho do texto: Médio (A+)";
+    } else if (txtStep === 2) {
+        htmlEl.classList.add("txt-xl");
+        if (btn) btn.textContent = "Tamanho do texto: Grande (A+)";
+    } else {
+        if (btn) btn.textContent = "Tamanho do texto: Padrão (A+)";
+    }
+}
+
+function updateNearbyPeople(blockId, listId, summaryId, origText, radioName) {
+    const blockEl = document.getElementById(blockId);
+    const listEl = document.getElementById(listId);
+    const sumEl = document.getElementById(summaryId);
+    const choice = document.querySelector(`input[name="${radioName}"]:checked`)?.value || "Acompanhado";
+    const base = (origText || "").trim() || "sua região";
+
+    if (choice === "Sozinho") {
+        if (blockEl) blockEl.classList.add("hidden");
+        if (listEl) listEl.innerHTML = "";
+        if (sumEl) sumEl.textContent = "Você escolheu ir sozinho.";
+        return "Sozinho";
+    }
+
+    if (blockEl) blockEl.classList.remove("hidden");
+    const candidates = [
+        { nome: "Passageiro próximo 1", dist: "350 m", rota: base },
+        { nome: "Passageiro próximo 2", dist: "700 m", rota: base }
+    ];
+    if (listEl) {
+        listEl.innerHTML = candidates.map(c =>
+            `<div class="px-2.5 py-1.5 rounded-lg bg-white border border-areia flex justify-between"><span>${c.nome} • ${c.rota}</span><span class="font-semibold">~${c.dist}</span></div>`
+        ).join("");
+    }
+    if (sumEl) {
+        sumEl.textContent = `Acompanhado (${candidates.length} pessoas próximas na rota).`;
+    }
+    return `Acompanhado (${candidates.length} pessoas próximas)`;
+}
+
+const KNOWN_COORDS = [
+    { keys: ["cgr", "campo grande", "aeroporto int"], lat: -20.4687, lng: -54.6725 },
+    { keys: ["tjl", "três lagoas", "tres lagoas"], lat: -20.7589, lng: -51.6714 },
+    { keys: ["dourados"], lat: -22.2006, lng: -54.9264 },
+    { keys: ["bonito"], lat: -21.2456, lng: -56.4506 },
+    { keys: ["suzano", "planta", "portaria", "administrativo"], lat: -20.4435, lng: -53.7600 },
+    { keys: ["florestal", "viveiro"], lat: -20.5100, lng: -53.8300 },
+    { keys: ["vista alegre"], lat: -20.4390, lng: -53.7680 },
+    { keys: ["são joaquim", "sao joaquim"], lat: -20.4480, lng: -53.7560 },
+    { keys: ["vila industrial"], lat: -20.4350, lng: -53.7520 },
+    { keys: ["ribas", "centro", "hotel", "pousada", "rodoviária", "rodoviaria"], lat: -20.4422, lng: -53.7611 }
+];
+
+function lookupCoords(text, offsetLat, offsetLng) {
+    const low = (text || "").toLowerCase();
+    for (const item of KNOWN_COORDS) {
+        if (item.keys.some(k => low.includes(k))) {
+            return [item.lat + offsetLat, item.lng + offsetLng];
         }
+    }
+    return [-20.4422 + offsetLat, -53.7611 + offsetLng];
+}
 
-        function updateThemeBtnLabel() {
-            const btn = document.getElementById("btnThemePref");
-            if (!btn) return;
-            btn.textContent = document.body.classList.contains("theme-dark") ? "Modo: Escuro" : "Modo: Claro";
-        }
+function initLevareMap(mapContainerId) {
+    const el = document.getElementById(mapContainerId);
+    if (!el || typeof L === "undefined") return { updateRoute: () => {} };
+    const map = L.map(mapContainerId).setView([-20.4422, -53.7611], 12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: "&copy; OpenStreetMap"
+    }).addTo(map);
 
-        let txtStep = 0;
-        function cycleTextSize() {
-            txtStep = (txtStep + 1) % 3;
-            const htmlEl = document.documentElement;
-            const btn = document.getElementById("btnTextSize");
-            htmlEl.classList.remove("txt-lg", "txt-xl");
-            if (txtStep === 1) {
-                htmlEl.classList.add("txt-lg");
-                if (btn) btn.textContent = "Tamanho do texto: Médio (A+)";
-            } else if (txtStep === 2) {
-                htmlEl.classList.add("txt-xl");
-                if (btn) btn.textContent = "Tamanho do texto: Grande (A+)";
-            } else {
-                if (btn) btn.textContent = "Tamanho do texto: Padrão (A+)";
-            }
-        }
+    let routeLine = null, origMarker = null, destMarker = null, carMarker = null, animTimer = null;
+    const carIcon = L.divIcon({
+        className: "",
+        html: '<div class="car-div-icon">🚐</div>',
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+    });
 
-        function formatDateTimeBR(dateStr, timeStr) {
-            const now = new Date();
-            const pad = (n) => String(n).padStart(2, "0");
-            if (dateStr && dateStr.includes("-")) {
-                const parts = dateStr.split("-");
-                const dd = parts[2] || pad(now.getDate());
-                const mm = parts[1] || pad(now.getMonth() + 1);
-                const yyyy = parts[0] || now.getFullYear();
-                const hhmm = (timeStr && timeStr.includes(":")) ? timeStr.slice(0, 5) : (pad(now.getHours()) + ":" + pad(now.getMinutes()));
-                return `'${dd}/${mm}/${yyyy} ${hhmm}`;
-            }
-            return `'${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-        }
+    function updateRoute(origText, destText) {
+        const a = lookupCoords(origText, 0.004, -0.005);
+        const b = lookupCoords(destText, -0.004, 0.006);
+        const mid = [(a[0] + b[0]) / 2 + 0.005, (a[1] + b[1]) / 2 - 0.004];
+        const pts = [a, mid, b];
 
-        function toggleTip(id) {
-            const el = document.getElementById(id);
-            if (!el) return;
-            const isHidden = el.classList.toggle("hidden");
-            const btn = document.querySelector(`[aria-controls="${id}"]`);
-            if (btn) btn.setAttribute("aria-expanded", String(!isHidden));
-        }
+        if (routeLine) map.removeLayer(routeLine);
+        if (origMarker) map.removeLayer(origMarker);
+        if (destMarker) map.removeLayer(destMarker);
+        if (carMarker) map.removeLayer(carMarker);
+        if (animTimer) clearInterval(animTimer);
 
-        function togglePanel(id) {
-            const p = document.getElementById(id);
-            if (!p) return;
-            const hidden = p.classList.toggle("hidden");
-            const btn = document.querySelector(`[aria-controls="${id}"]`);
-            if (btn) btn.setAttribute("aria-expanded", String(!hidden));
-        }
+        routeLine = L.polyline(pts, { color: "#35483F", weight: 4, dashArray: "8, 6" }).addTo(map);
+        origMarker = L.circleMarker(a, { radius: 6, color: "#35483F", fillColor: "#A8B5A0", fillOpacity: 1 }).addTo(map).bindPopup("Origem: " + (origText || "Ponto A"));
+        destMarker = L.circleMarker(b, { radius: 7, color: "#24332C", fillColor: "#466154", fillOpacity: 1 }).addTo(map).bindPopup("Destino: " + (destText || "Ponto B"));
 
-        function stopSpeech() {
-            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-        }
+        let step = 0;
+        const steps = 60;
+        const getPos = (t) => {
+            const u = 1 - t;
+            return [u*u*a[0] + 2*u*t*mid[0] + t*t*b[0], u*u*a[1] + 2*u*t*mid[1] + t*t*b[1]];
+        };
+        carMarker = L.marker(a, { icon: carIcon }).addTo(map);
+        animTimer = setInterval(() => {
+            step = (step + 1) % (steps + 1);
+            carMarker.setLatLng(getPos(step / steps));
+        }, 110);
 
-        function speakPageSummary() {
-            if (!("speechSynthesis" in window)) return;
-            window.speechSynthesis.cancel();
-            const h1 = document.querySelector("h1")?.textContent || "Levare Mobilidade";
-            const inputs = Array.from(document.querySelectorAll("input, select, textarea")).filter(el => el.type !== "radio" && el.type !== "checkbox");
-            const filled = inputs.map(el => {
-                const lbl = document.querySelector(`label[for="${el.id}"]`)?.textContent?.trim() || "";
-                return el.value ? `${lbl}: ${el.value}` : "";
-            }).filter(Boolean).join(". ");
-            const utter = new SpeechSynthesisUtterance(`${h1}. ${filled || "Preencha os campos do formulário."}`);
-            utter.lang = "pt-BR";
-            window.speechSynthesis.speak(utter);
-        }
+        map.fitBounds(L.latLngBounds([a, b]).pad(0.25));
+    }
 
-        function saveToClientHistory(record) {
-            const existing = JSON.parse(localStorage.getItem(LOCAL_HIST_KEY) || "[]");
-            existing.unshift({ ...record, dataHora: String(record.dataHora).replace(/^'/, "") });
-            localStorage.setItem(LOCAL_HIST_KEY, JSON.stringify(existing));
-        }
+    return { updateRoute };
+}
 
-        async function sendToSheet(payload) {
-            if (!LEVARE_PRIVATE_API_ENDPOINT) return;
-            try {
-                await fetch(LEVARE_PRIVATE_API_ENDPOINT, {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
-                });
-            } catch (e) {
-                console.error("Erro ao enviar para planilha.", e);
-            }
-        }
+async function shareTrajectory(summaryText) {
+    const fb = document.getElementById("shareFeedback");
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: "Trajeto • Levare Mobilidade", text: summaryText });
+            if (fb) { fb.classList.remove("hidden"); fb.textContent = "Trajeto compartilhado."; }
+            return;
+        } catch (e) {}
+    }
+    if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(summaryText);
+        if (fb) { fb.classList.remove("hidden"); fb.textContent = "Resumo copiado: " + summaryText; }
+    } else if (fb) {
+        fb.classList.remove("hidden");
+        fb.textContent = summaryText;
+    }
+}
 
-        updateThemeBtnLabel();
+function exactClickPlainDateTime() {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+}
+
+function formatProgrammedPlain(dateStr, timeStr) {
+    if (!dateStr || !dateStr.includes("-")) return "";
+    const parts = dateStr.split("-");
+    const dd = parts[2] || "01";
+    const mm = parts[1] || "01";
+    const yyyy = parts[0] || String(new Date().getFullYear());
+    const hhmm = (timeStr && timeStr.includes(":")) ? timeStr.slice(0, 5) : "08:00";
+    return `${dd}/${mm}/${yyyy} ${hhmm}`;
+}
+
+function buildSubmissionSchedule(isProgrammed, dateStr, timeStr) {
+    const clickDt = exactClickPlainDateTime();
+    if (!isProgrammed) {
+        return {
+            dataHora: "'" + clickDt,
+            dataHoraClique: clickDt,
+            dataHoraProgramada: "",
+            displayDataHora: clickDt,
+            programLabel: ""
+        };
+    }
+    const progDt = formatProgrammedPlain(dateStr, timeStr);
+    if (!progDt) {
+        return {
+            dataHora: "'" + clickDt,
+            dataHoraClique: clickDt,
+            dataHoraProgramada: "",
+            displayDataHora: clickDt,
+            programLabel: ""
+        };
+    }
+    const combinedPlain = `${clickDt} | Programado: ${progDt}`;
+    return {
+        dataHora: "'" + combinedPlain,
+        dataHoraClique: clickDt,
+        dataHoraProgramada: progDt,
+        displayDataHora: combinedPlain,
+        programLabel: `Programado: ${progDt}`
+    };
+}
+
+function toggleTip(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const isHidden = el.classList.toggle("hidden");
+    const btn = document.querySelector(`[aria-controls="${id}"]`);
+    if (btn) btn.setAttribute("aria-expanded", String(!isHidden));
+}
+
+function togglePanel(id) {
+    const p = document.getElementById(id);
+    if (!p) return;
+    const hidden = p.classList.toggle("hidden");
+    const btn = document.querySelector(`[aria-controls="${id}"]`);
+    if (btn) btn.setAttribute("aria-expanded", String(!hidden));
+}
+
+function stopSpeech() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+function speakPageSummary() {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const h1 = document.querySelector("h1")?.textContent || "Levare Mobilidade";
+    const inputs = Array.from(document.querySelectorAll("input, select, textarea")).filter(el => el.type !== "radio" && el.type !== "checkbox");
+    const filled = inputs.map(el => {
+        const lbl = document.querySelector(`label[for="${el.id}"]`)?.textContent?.trim() || "";
+        return el.value ? `${lbl}: ${el.value}` : "";
+    }).filter(Boolean).join(". ");
+    const utter = new SpeechSynthesisUtterance(`${h1}. ${filled || "Preencha os campos do formulário."}`);
+    utter.lang = "pt-BR";
+    window.speechSynthesis.speak(utter);
+}
+
+function fillInput(inputId, val, cb) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    el.value = val;
+    if (typeof cb === "function") cb();
+}
+
+function saveToClientHistory(record) {
+    const existing = JSON.parse(localStorage.getItem(LOCAL_HIST_KEY) || "[]");
+    existing.unshift({ ...record, dataHora: String(record.dataHora).replace(/^'/, "") });
+    localStorage.setItem(LOCAL_HIST_KEY, JSON.stringify(existing));
+}
+
+async function sendToSheet(payload) {
+    if (!LEVARE_PRIVATE_API_ENDPOINT) return;
+    try {
+        await fetch(LEVARE_PRIVATE_API_ENDPOINT, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+    } catch (e) {
+        console.error("Erro ao enviar para planilha.", e);
+    }
+}
+
+function showReceipt(containerId, rec) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    const dh = String(rec.dataHora).replace(/^'/, "");
+    const summaryText = `Protocolo: ${rec.id} | Data/Hora: ${dh} | Serviço: ${rec.servico} | Origem: ${rec.origem} | Destino: ${rec.destino} | Motorista: ${rec.motorista} | Placa: ${rec.placa}`;
+    box.classList.remove("hidden");
+    box.innerHTML = `
+        <div class="font-display font-bold text-sm mb-1">Solicitação registrada — Protocolo ${rec.id}</div>
+        <div class="space-y-0.5 text-[11px]">
+            <div><strong>Data e Hora:</strong> ${dh}</div>
+            <div><strong>Rota:</strong> ${rec.origem} → ${rec.destino}</div>
+            <div><strong>Motorista e Placa:</strong> ${rec.motorista} (${rec.placa})</div>
+            <div><strong>Status:</strong> ${rec.status}</div>
+        </div>
+        <p class="text-[10px] opacity-80 mt-2">Quando a corrida for concluída, você poderá avaliá-la de 1 a 5 estrelas no Histórico.</p>
+        <div class="flex flex-wrap gap-2 mt-3">
+            <button type="button" onclick="shareTrajectory('${summaryText.replace(/'/g,"")}')" class="px-3 py-1.5 rounded-lg bg-verde-profundo text-off-white font-bold text-[11px]">Compartilhar comprovante</button>
+            <a href="historico.html" class="px-3 py-1.5 rounded-lg bg-white border border-areia text-verde-profundo font-bold text-[11px]">Ver Histórico &amp; Avaliar</a>
+        </div>
+    `;
+}
+
+updateThemeBtnLabel();
 
         document.getElementById("form_s5").addEventListener("submit", async function(e) {
             e.preventDefault();
@@ -300,20 +491,23 @@
             const cc = document.getElementById("s5CC").value.trim();
             const area = document.getElementById("s5Area").value;
             const modelo = document.getElementById("s5Modelo").value;
-            const dataQbr = formatDateTimeBR(document.getElementById("s5DataQbr").value, "09:00");
+            const qbrDate = document.getElementById("s5DataQbr").value;
+            const sched = buildSubmissionSchedule(!!qbrDate, qbrDate, "09:00");
             const nowIso = new Date().toISOString();
 
             const rec = {
                 action: "create",
                 id: govId,
-                dataHora: dataQbr,
+                dataHora: sched.dataHora,
+                dataHoraClique: sched.dataHoraClique,
+                dataHoraProgramada: sched.dataHoraProgramada,
                 passageiro: area,
                 matricula: "B2B-GOV",
                 empresaCC: `${empresa} (${cc})`,
                 servico: "05. Gestão de Contratos Corporativos",
                 origem: "Governança B2B",
                 destino: "Auditoria & Rateio",
-                agendamento: `${modelo} • ${document.getElementById("s5Diretrizes").value.trim() || "Pré-faturamento + QBR"}`,
+                agendamento: `${modelo} • ${document.getElementById("s5Diretrizes").value.trim() || "Pré-faturamento + QBR"}${sched.programLabel ? " • QBR: " + sched.dataHoraProgramada : ""}`,
                 categoria: "Gestão Contratual",
                 adaptado: "N/A",
                 clusterId: "GOV-B2B",
@@ -349,5 +543,4 @@
             `;
         });
     </script>
-</body>
-</html>
+</body></html>
