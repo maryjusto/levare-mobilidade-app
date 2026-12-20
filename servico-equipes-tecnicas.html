@@ -226,7 +226,7 @@
     </footer>
     <script>
         
-const LEVARE_PRIVATE_API_ENDPOINT = "https://script.google.com/macros/s/AKfycbwmVfEdOI4NZn_mZOOPZWOnrVVVN1V1xwoRkHP8MCiB0Jg-sPI1ZqFS90sJgyZTxolwBQ/exec";
+const LEVARE_PRIVATE_API_ENDPOINT = "https://script.google.com/macros/s/AKfycbwn7iD4n3ntm-VczFdFE3OvTel2XEnwLNvhsnpjoqBr3veYQNqF4_ognCfMeoO0VKfxjg/exec";
 const LOCAL_HIST_KEY = "levare_cliente_historico_v1";
 const THEME_PREF_KEY = "levare_tema_pref_v1";
 const S5_CONTRACT_KEY = "levare_s5_contrato_v1";
@@ -388,18 +388,51 @@ async function shareTrajectory(summaryText) {
     }
 }
 
-function formatDateTimeBR(dateStr, timeStr) {
+function exactClickPlainDateTime() {
     const now = new Date();
     const pad = (n) => String(n).padStart(2, "0");
-    if (dateStr && dateStr.includes("-")) {
-        const parts = dateStr.split("-");
-        const dd = parts[2] || pad(now.getDate());
-        const mm = parts[1] || pad(now.getMonth() + 1);
-        const yyyy = parts[0] || now.getFullYear();
-        const hhmm = (timeStr && timeStr.includes(":")) ? timeStr.slice(0, 5) : (pad(now.getHours()) + ":" + pad(now.getMinutes()));
-        return `'${dd}/${mm}/${yyyy} ${hhmm}`;
+    return `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+}
+
+function formatProgrammedPlain(dateStr, timeStr) {
+    if (!dateStr || !dateStr.includes("-")) return "";
+    const parts = dateStr.split("-");
+    const dd = parts[2] || "01";
+    const mm = parts[1] || "01";
+    const yyyy = parts[0] || String(new Date().getFullYear());
+    const hhmm = (timeStr && timeStr.includes(":")) ? timeStr.slice(0, 5) : "08:00";
+    return `${dd}/${mm}/${yyyy} ${hhmm}`;
+}
+
+function buildSubmissionSchedule(isProgrammed, dateStr, timeStr) {
+    const clickDt = exactClickPlainDateTime();
+    if (!isProgrammed) {
+        return {
+            dataHora: "'" + clickDt,
+            dataHoraClique: clickDt,
+            dataHoraProgramada: "",
+            displayDataHora: clickDt,
+            programLabel: ""
+        };
     }
-    return `'${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    const progDt = formatProgrammedPlain(dateStr, timeStr);
+    if (!progDt) {
+        return {
+            dataHora: "'" + clickDt,
+            dataHoraClique: clickDt,
+            dataHoraProgramada: "",
+            displayDataHora: clickDt,
+            programLabel: ""
+        };
+    }
+    const combinedPlain = `${clickDt} | Programado: ${progDt}`;
+    return {
+        dataHora: "'" + combinedPlain,
+        dataHoraClique: clickDt,
+        dataHoraProgramada: progDt,
+        displayDataHora: combinedPlain,
+        programLabel: `Programado: ${progDt}`
+    };
 }
 
 function toggleTip(id) {
@@ -576,26 +609,29 @@ updateThemeBtnLabel();
             const ferr = document.getElementById("s4Ferramental").checked;
             const idx = parseInt(document.getElementById("s4VeiculoEscolhido").value || "0", 10);
             const chosen = fleetList[idx] || { name: "Van Mista / Utilitário (5–11 lug.)", plate: "RRP-6M14" };
-            const horaTipo = document.querySelector('input[name="s4HoraTipo"]:checked').value;
-            const sched = horaTipo === "Agendado" ? formatDateTimeBR(document.getElementById("s4Data").value, document.getElementById("s4Hora").value) : formatDateTimeBR(null, null);
+            const isProg = document.querySelector('input[name="s4HoraTipo"]:checked').value === "Agendado";
+            const sched = buildSubmissionSchedule(isProg, document.getElementById("s4Data").value, document.getElementById("s4Hora").value);
+            const agText = `${qtd} trabalhador(es) • Equipe agrupada${ferr ? " • Com maletas/EPIs" : " • Sem maletas/EPIs"}${sched.programLabel ? " • " + sched.programLabel : ""}`;
             const rec = {
                 action: "create",
                 id: "LEV-" + Math.floor(9500 + Math.random() * 400),
-                dataHora: sched,
+                dataHora: sched.dataHora,
+                dataHoraClique: sched.dataHoraClique,
+                dataHoraProgramada: sched.dataHoraProgramada,
                 passageiro: `${document.getElementById("s4Nome").value.trim()} (${qtd} trab.)`,
                 matricula: document.getElementById("s4Mat").value.split("/")[0].trim(),
                 empresaCC: document.getElementById("s4Mat").value.trim(),
                 servico: "04. Equipes Técnicas & Prestadores",
                 origem: o,
                 destino: d,
-                agendamento: `${qtd} trabalhador(es) • Equipe agrupada${ferr ? " • Com maletas/EPIs" : " • Sem maletas/EPIs"}`,
+                agendamento: agText,
                 categoria: chosen.name,
                 adaptado: pcd ? "Sim (PCD)" : "Não",
                 clusterId: "CLU-TEC",
                 motorista: "Tiago Mendes Ferreira",
                 placa: chosen.plate,
-                eta: horaTipo === "Agendado" ? 0 : etaVal,
-                status: horaTipo === "Agendado" ? "Programado" : "Motorista a Caminho"
+                eta: isProg ? 0 : etaVal,
+                status: isProg ? "Programado" : "Motorista a Caminho"
             };
             saveToClientHistory(rec);
             await sendToSheet(rec);
