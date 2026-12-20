@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal da Empresa | Avaliar Levare</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'verde-profundo': '#35483F',
+                        'verde-escuro': '#24332C',
+                        'verde-vibrante': '#466154',
+                        'salvia': '#A8B5A0',
+                        'areia': '#E9E4D9',
+                        'off-white': '#FAF9F5',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { font-size: 16px; }
+        html.txt-lg { font-size: 19px; }
+        html.txt-xl { font-size: 22px; }
+        body { background-color: #FAF9F5; color: #35483F; font-family: 'Inter', sans-serif; }
+        h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+        body.theme-dark { background-color: #1A241F !important; color: #E9E4D9 !important; }
+        body.theme-dark .card-surface { background-color: #24332C !important; border-color: #466154 !important; color: #E9E4D9 !important; }
+        body.theme-dark .sub-surface { background-color: #1A241F !important; border-color: #466154 !important; color: #E9E4D9 !important; }
+        body.theme-dark input, body.theme-dark select, body.theme-dark textarea {
+            background-color: #1A241F !important; color: #FAF9F5 !important; border-color: #466154 !important;
+        }
+        body.a11y-contrast { background-color: #FFFFFF !important; color: #000000 !important; }
+        body.a11y-contrast .card-surface, body.a11y-contrast .sub-surface { background-color: #FFFFFF !important; color: #000000 !important; border-color: #000000 !important; }
+        body.a11y-contrast input, body.a11y-contrast select, body.a11y-contrast textarea {
+            background-color: #FFFFFF !important; color: #000000 !important; border-color: #000000 !important;
+        }
+    </style>
+</head><body class="antialiased selection:bg-salvia selection:text-verde-profundo min-h-screen flex flex-col">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-verde-profundo focus:text-off-white focus:px-4 focus:py-2 focus:rounded-lg">Pular para o conteúdo principal</a>
+    <header class="sticky top-0 z-50 bg-verde-escuro text-off-white border-b border-salvia/20 shadow-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <a href="index.html" class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-verde-profundo border border-salvia/30 flex items-center justify-center font-display font-extrabold text-sm">L</div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-display font-extrabold text-base tracking-tight">PORTAL DA EMPRESA</span>
+                        <span id="badgeMatEmp" class="hidden text-[10px] font-mono font-bold bg-salvia text-verde-escuro px-2 py-0.5 rounded"></span>
+                    </div>
+                    <p class="text-[11px] text-areia/80">Levare Mobilidade • Área Corporativa</p>
+                </div>
+            </a>
+            <nav aria-label="Navegação do portal da empresa" class="flex flex-wrap items-center gap-1 bg-verde-profundo p-1.5 rounded-xl border border-salvia/25 text-[11px] font-display font-semibold">
+                <a href="index.html" class="px-2.5 py-1.5 rounded-lg transition-all text-areia hover:bg-verde-escuro/70 hover:text-off-white">Visão Geral</a>
+                <a href="corridas.html" class="px-2.5 py-1.5 rounded-lg transition-all text-areia hover:bg-verde-escuro/70 hover:text-off-white">Corridas</a>
+                <a href="avaliacao.html" class="px-2.5 py-1.5 rounded-lg transition-all bg-salvia text-verde-escuro font-bold shadow-sm">Avaliar Levare</a>
+                <button type="button" onclick="logoutPortal()" class="px-2.5 py-1.5 rounded-lg text-areia hover:bg-verde-escuro/70">Sair</button>
+            </nav>
+        </div>
+    </header>
+    <main id="main-content" class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <div class="card-surface bg-white border border-areia rounded-3xl p-7 shadow-sm space-y-4">
+            <div class="border-b border-areia pb-3">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-verde-vibrante">Experiência Contratual</span>
+                <h1 class="font-display font-extrabold text-2xl mt-0.5">Avaliação da Levare (30 dias)</h1>
+                <p id="expStatus" class="text-xs opacity-85 mt-1"></p>
+            </div>
+            <form id="rateForm" class="hidden space-y-3 text-xs">
+                <div>
+                    <label for="empNota" class="font-bold uppercase block mb-1">Nota (1 a 5 estrelas)</label>
+                    <select id="empNota" class="w-full px-3 py-2.5 rounded-xl bg-off-white border border-areia font-semibold">
+                        <option value="">Selecione</option>
+                        <option value="5">5 estrelas</option>
+                        <option value="4">4 estrelas</option>
+                        <option value="3">3 estrelas (exige justificativa)</option>
+                        <option value="2">2 estrelas (exige justificativa)</option>
+                        <option value="1">1 estrela (exige justificativa)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="empJust" class="font-bold uppercase block mb-1">Justificativa (obrigatória se menor que 4 estrelas)</label>
+                    <textarea id="empJust" rows="3" class="w-full px-3 py-2.5 rounded-xl bg-off-white border border-areia"></textarea>
+                </div>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-verde-profundo text-off-white font-bold">Enviar avaliação</button>
+                <p id="rateFb" role="alert" class="text-xs font-semibold"></p>
+            </form>
+        </div>
+    </main>
+
+    <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2">
+        <div id="a11yPanel" class="hidden w-64 card-surface bg-white border-2 border-verde-profundo rounded-2xl p-4 shadow-xl text-xs space-y-2" role="dialog" aria-label="Opções de acessibilidade">
+            <div class="font-display font-extrabold text-sm flex justify-between items-center border-b border-areia pb-2">
+                <span>Acessibilidade</span>
+                <button type="button" onclick="togglePanel('a11yPanel')" class="text-xs font-bold px-2 py-0.5 rounded bg-areia text-verde-profundo" aria-label="Fechar">✕</button>
+            </div>
+            <button type="button" onclick="cycleTextSize()" id="btnTextSize" class="w-full text-left px-3 py-2 rounded-xl sub-surface bg-off-white border border-areia font-semibold">Tamanho do texto: Padrão (A+)</button>
+            <button type="button" onclick="document.body.classList.toggle('a11y-contrast')" class="w-full text-left px-3 py-2 rounded-xl sub-surface bg-off-white border border-areia font-semibold">Alto contraste</button>
+            <button type="button" onclick="speakPageSummary()" class="w-full text-left px-3 py-2 rounded-xl bg-verde-profundo text-off-white font-bold">Ouvir em voz alta</button>
+            <button type="button" onclick="stopSpeech()" class="w-full text-left px-3 py-2 rounded-xl sub-surface bg-off-white border border-areia font-semibold">Parar voz</button>
+        </div>
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleThemePref()" id="btnThemePref" class="px-3.5 h-11 rounded-full bg-verde-escuro hover:bg-verde-vibrante text-off-white shadow-lg border border-salvia/40 font-bold text-xs">Modo: Claro</button>
+            <button type="button" onclick="togglePanel('a11yPanel')" aria-expanded="false" aria-controls="a11yPanel" class="px-3.5 h-11 rounded-full bg-verde-profundo hover:bg-verde-vibrante text-off-white shadow-xl border-2 border-off-white font-bold text-xs">A+ / Voz</button>
+        </div>
+    </div>
+    <footer class="bg-verde-escuro text-areia py-6 border-t border-salvia/20 mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+            <span>Portal Corporativo • Levare Mobilidade</span>
+            <a href="../index.html" class="text-salvia hover:underline">Voltar ao site de solicitações</a>
+        </div>
+    </footer>
+    <script>
+        
+const LEVARE_API = "https://script.google.com/macros/s/AKfycbwmVfEdOI4NZn_mZOOPZWOnrVVVN1V1xwoRkHP8MCiB0Jg-sPI1ZqFS90sJgyZTxolwBQ/exec";
+const SESSION_KEY = "levare_portal_empresa_session_v1";
+const THEME_KEY = "levare_tema_pref_v1";
+
+(function initTheme() {
+    if (localStorage.getItem(THEME_KEY) === "dark") document.body.classList.add("theme-dark");
+})();
+
+function toggleThemePref() {
+    const isDark = document.body.classList.toggle("theme-dark");
+    localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+    const btn = document.getElementById("btnThemePref");
+    if (btn) btn.textContent = isDark ? "Modo: Escuro" : "Modo: Claro";
+}
+
+let txtStep = 0;
+function cycleTextSize() {
+    txtStep = (txtStep + 1) % 3;
+    const h = document.documentElement;
+    const b = document.getElementById("btnTextSize");
+    h.classList.remove("txt-lg", "txt-xl");
+    if (txtStep === 1) { h.classList.add("txt-lg"); if (b) b.textContent = "Tamanho do texto: Médio (A+)"; }
+    else if (txtStep === 2) { h.classList.add("txt-xl"); if (b) b.textContent = "Tamanho do texto: Grande (A+)"; }
+    else { if (b) b.textContent = "Tamanho do texto: Padrão (A+)"; }
+}
+
+function togglePanel(id) {
+    const p = document.getElementById(id);
+    if (!p) return;
+    p.classList.toggle("hidden");
+}
+
+function stopSpeech() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+function speakPageSummary() {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const h1 = document.querySelector("h1")?.textContent || "Portal da Empresa";
+    const u = new SpeechSynthesisUtterance(h1);
+    u.lang = "pt-BR";
+    window.speechSynthesis.speak(u);
+}
+
+function getSession() {
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch { return null; }
+}
+
+function saveSession(mat) {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ matriculaEmpresa: mat }));
+}
+
+function logoutPortal() {
+    localStorage.removeItem(SESSION_KEY);
+    window.location.href = "index.html";
+}
+
+async function fetchPortalData(mat) {
+    const url = `${LEVARE_API}?role=empresa&matriculaEmpresa=${encodeURIComponent(mat)}`;
+    const res = await fetch(url);
+    return await res.json();
+}
+
+function showBadge() {
+    const s = getSession();
+    const b = document.getElementById("badgeMatEmp");
+    if (b && s?.matriculaEmpresa) {
+        b.textContent = s.matriculaEmpresa;
+        b.classList.remove("hidden");
+    }
+}
+
+(function updateBtn() {
+    const btn = document.getElementById("btnThemePref");
+    if (btn) btn.textContent = document.body.classList.contains("theme-dark") ? "Modo: Escuro" : "Modo: Claro";
+})();
+showBadge();
+
+        let activeContract = null;
+        async function loadGate() {
+            const s = getSession();
+            if (!s?.matriculaEmpresa) { window.location.href = "index.html"; return; }
+            const data = await fetchPortalData(s.matriculaEmpresa);
+            activeContract = data.contract;
+            const days = activeContract?.dataCadastroS5
+                ? Math.max(0, Math.floor((Date.now() - new Date(activeContract.dataCadastroS5).getTime()) / 86400000))
+                : 0;
+            const st = document.getElementById("expStatus");
+            const fm = document.getElementById("rateForm");
+            if (days >= 30) {
+                st.textContent = `Período de experiência concluído (${days} dias). A avaliação está liberada.`;
+                fm.classList.remove("hidden");
+            } else {
+                st.textContent = `Tempo de experiência atual: ${days} dia(s). A avaliação será liberada após 30 dias (faltam ${30 - days} dia(s)).`;
+            }
+        }
+        document.getElementById("rateForm").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            const nota = Number(document.getElementById("empNota").value || 0);
+            const just = document.getElementById("empJust").value.trim();
+            const fb = document.getElementById("rateFb");
+            if (!nota || nota < 1 || nota > 5) { fb.textContent = "Selecione uma nota de 1 a 5."; return; }
+            if (nota < 4 && !just) { fb.textContent = "Justificativa obrigatória para notas abaixo de 4 estrelas."; return; }
+            await fetch(LEVARE_API, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    action: "rate_company",
+                    id: activeContract?.id || "",
+                    matriculaEmpresa: getSession()?.matriculaEmpresa || "",
+                    nota,
+                    justificativa: just
+                })
+            });
+            fb.textContent = "Avaliação da empresa enviada.";
+        });
+        loadGate();
+    </script>
+</body></html>
