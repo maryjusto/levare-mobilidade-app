@@ -121,7 +121,7 @@
     </footer>
     <script>
         
-const LEVARE_API = "https://script.google.com/macros/s/AKfycbwmVfEdOI4NZn_mZOOPZWOnrVVVN1V1xwoRkHP8MCiB0Jg-sPI1ZqFS90sJgyZTxolwBQ/exec";
+const LEVARE_API = "https://script.google.com/macros/s/AKfycbyBbGwdK0gJnQEz1F4vQJr19wUQHtH8q51KKzBdYKul332iI6WgwRykqUycrgXh60E4SA/exec";
 const SESSION_KEY = "levare_portal_empresa_session_v1";
 const THEME_KEY = "levare_tema_pref_v1";
 
@@ -153,17 +153,177 @@ function togglePanel(id) {
     p.classList.toggle("hidden");
 }
 
+function normalizeSpeechText(raw) {
+    return String(raw || "")
+        .replace(/→/g, " para ")
+        .replace(/↔/g, " ida e volta ")
+        .replace(/•/g, ". ")
+        .replace(/★/g, " estrelas ")
+        .replace(/\bPCD\b/gi, "P C D")
+        .replace(/\bEPIs?\b/gi, "E P I")
+        .replace(/\bQBR\b/gi, "Q B R")
+        .replace(/\bETA\b/gi, "previsão de chegada")
+        .replace(/\bB2B\b/gi, "empresa")
+        .replace(/\bCC\b/gi, "centro de custo")
+        .replace(/\bRH\b/gi, "R H")
+        .replace(/\bSSMA\b/gi, "S S M A")
+        .replace(/\b4x4\b/gi, "quatro por quatro")
+        .replace(/\bEMP-\d+\b/gi, match => match.split("").join(" "))
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function splitSpeechChunks(text, maxLen = 210) {
+    const clean = normalizeSpeechText(text);
+    if (!clean) return [];
+    const sentences = clean.split(/(?<=[.!?;\n])\s+/);
+    const chunks = [];
+    let current = "";
+
+    for (const part of sentences) {
+        if (!part) continue;
+        if ((current + " " + part).trim().length <= maxLen) {
+            current = (current + " " + part).trim();
+        } else {
+            if (current) chunks.push(current);
+            if (part.length <= maxLen) {
+                current = part;
+            } else {
+                const words = part.split(" ");
+                let sub = "";
+                for (const w of words) {
+                    if ((sub + " " + w).trim().length <= maxLen) {
+                        sub = (sub + " " + w).trim();
+                    } else {
+                        if (sub) chunks.push(sub);
+                        sub = w;
+                    }
+                }
+                current = sub;
+            }
+        }
+    }
+    if (current) chunks.push(current);
+    return chunks;
+}
+
+let speechSessionId = 0;
+
 function stopSpeech() {
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    speechSessionId++;
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
+}
+
+function collectReadablePageText() {
+    const mainEl = document.querySelector("main") || document.body;
+    const pieces = [];
+    const seen = new Set();
+
+    Array.from(mainEl.querySelectorAll("h1, h2, h3")).forEach(h => {
+        if (h.offsetParent !== null && !h.closest("#a11yPanel")) {
+            const t = (h.textContent || "").trim();
+            if (t && !seen.has("h:" + t)) {
+                seen.add("h:" + t);
+                pieces.push(t + ".");
+            }
+        }
+    });
+
+    Array.from(mainEl.querySelectorAll("label, select, [role='alert'], [role='status']")).forEach(el => {
+        if (el.offsetParent === null || el.closest("#a11yPanel")) return;
+
+        if (el.tagName === "LABEL") {
+            const txt = (el.textContent || "").replace(/\?/g, "").trim();
+            const forId = el.getAttribute("for");
+            const target = forId ? document.getElementById(forId) : el.querySelector("input, select, textarea");
+
+            if (target && target.type === "radio") {
+                if (target.checked) {
+                    const rText = txt || target.value;
+                    if (rText && !seen.has("rad:" + rText)) {
+                        seen.add("rad:" + rText);
+                        pieces.push(`Selecionado: ${rText}.`);
+                    }
+                }
+                return;
+            }
+
+            if (txt && !seen.has("lbl:" + txt)) {
+                seen.add("lbl:" + txt);
+                if (target && target.type === "checkbox") {
+                    pieces.push(`${txt}: ${target.checked ? "marcado" : "desmarcado"}.`);
+                } else if (target && target.tagName === "SELECT") {
+                    const optText = target.options?.[target.selectedIndex]?.textContent?.trim() || target.value || "";
+                    pieces.push(`${txt}: ${optText}.`);
+                } else if (target) {
+                    const val = (target.value || "").trim();
+                    pieces.push(val ? `${txt}: ${val}.` : `${txt}: não preenchido.`);
+                }
+            }
+        } else if (el.tagName === "SELECT") {
+            const hasLbl = el.id && document.querySelector(`label[for="${el.id}"]`);
+            if (!hasLbl) {
+                const lbl = el.getAttribute("aria-label") || "Opção";
+                const optText = el.options?.[el.selectedIndex]?.textContent?.trim() || el.value || "";
+                const key = "sel:" + lbl + ":" + optText;
+                if (optText && !seen.has(key)) {
+                    seen.add(key);
+                    pieces.push(`${lbl}: ${optText}.`);
+                }
+            }
+        } else if (el.getAttribute("role") === "alert" || el.getAttribute("role") === "status") {
+            const msg = (el.textContent || "").trim();
+            if (msg && !seen.has("msg:" + msg)) {
+                seen.add("msg:" + msg);
+                pieces.push(msg);
+            }
+        }
+    });
+
+    if (pieces.length <= 1) {
+        const fallback = (mainEl.innerText || "").trim();
+        if (fallback) pieces.push(fallback);
+    }
+
+    return pieces.join(" ");
 }
 
 function speakPageSummary() {
     if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const h1 = document.querySelector("h1")?.textContent || "Portal da Empresa";
-    const u = new SpeechSynthesisUtterance(h1);
-    u.lang = "pt-BR";
-    window.speechSynthesis.speak(u);
+    stopSpeech();
+    const session = ++speechSessionId;
+    const fullText = collectReadablePageText();
+    const chunks = splitSpeechChunks(fullText, 210);
+    if (!chunks.length) return;
+
+    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    const ptVoice = voices.find(v => /pt[-_]BR/i.test(v.lang)) || voices.find(v => /^pt/i.test(v.lang)) || null;
+
+    let idx = 0;
+    function speakNext() {
+        if (session !== speechSessionId || idx >= chunks.length) return;
+        const utter = new SpeechSynthesisUtterance(chunks[idx]);
+        utter.lang = "pt-BR";
+        if (ptVoice) utter.voice = ptVoice;
+        utter.rate = 0.98;
+        utter.onend = () => {
+            idx++;
+            if (session === speechSessionId) {
+                setTimeout(speakNext, 60);
+            }
+        };
+        utter.onerror = () => {
+            idx++;
+            if (session === speechSessionId) {
+                setTimeout(speakNext, 80);
+            }
+        };
+        window.speechSynthesis.speak(utter);
+    }
+
+    speakNext();
 }
 
 function getSession() {
